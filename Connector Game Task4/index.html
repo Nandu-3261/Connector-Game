@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connect Four // Cyberpunk Edition</title>
+  <!-- Google Fonts: Orbitron (futuristic headers) and Montserrat (modern UI body text) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- Ambient Particle Canvas Background -->
+  <canvas id="bg-canvas"></canvas>
+
+  <div class="app-wrapper">
+    <!-- Header Area -->
+    <header class="game-header">
+      <div class="header-left">
+        <button id="rules-btn" class="icon-btn" title="How to Play" aria-label="Game Instructions">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="header-center">
+        <h1 class="logo-text">CONNECT FOUR</h1>
+        <div class="logo-glow-bar"></div>
+      </div>
+
+      <div class="header-right">
+        <button id="sound-btn" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
+          <svg id="sound-icon-on" class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <svg id="sound-icon-off" class="btn-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scoreboard and Turn Indicator -->
+    <div class="status-panel glass-panel">
+      <div id="p1-score-card" class="score-card player-1 active">
+        <div class="player-avatar">
+          <span class="disc-dot p1-color"></span>
+        </div>
+        <div class="player-info">
+          <span class="player-label">P1 (RED)</span>
+          <span id="p1-score" class="score-value">0</span>
+        </div>
+      </div>
+
+      <div class="turn-announcement">
+        <div class="hud-label">CURRENT TURN</div>
+        <div id="turn-status-text" class="status-glow-text p1-glow">PLAYER 1'S TURN</div>
+      </div>
+
+      <div id="p2-score-card" class="score-card player-2">
+        <div class="player-avatar">
+          <span class="disc-dot p2-color"></span>
+        </div>
+        <div class="player-info">
+          <span id="p2-label" class="player-label">P2 (YELLOW)</span>
+          <span id="p2-score" class="score-value">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Configuration / Mode Selector -->
+    <div class="config-panel glass-panel">
+      <div class="control-group">
+        <label class="group-label">GAME MODE</label>
+        <div class="mode-toggle-wrapper">
+          <button id="mode-pvp" class="toggle-btn active">2 PLAYERS</button>
+          <button id="mode-pve" class="toggle-btn">VS CYBER AI</button>
+        </div>
+      </div>
+
+      <div id="difficulty-group" class="control-group disabled">
+        <label for="ai-difficulty" class="group-label">AI PROTOCOL</label>
+        <div class="select-wrapper">
+          <select id="ai-difficulty" disabled>
+            <option value="easy">EASY (RANDOM)</option>
+            <option value="medium">MEDIUM (HEURISTIC)</option>
+            <option value="hard" selected>HARD (DEEP MIND)</option>
+          </select>
+          <div class="select-arrow"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Game Board Container -->
+    <main class="board-container glass-panel">
+      <!-- Top column highlight selector overlay (visible on mouse hover) -->
+      <div class="board-column-indicators">
+        <div class="col-indicator" data-col="0"></div>
+        <div class="col-indicator" data-col="1"></div>
+        <div class="col-indicator" data-col="2"></div>
+        <div class="col-indicator" data-col="3"></div>
+        <div class="col-indicator" data-col="4"></div>
+        <div class="col-indicator" data-col="5"></div>
+        <div class="col-indicator" data-col="6"></div>
+      </div>
+
+      <div id="game-board" class="game-board">
+        <!-- Discs fall behind the board grid plate -->
+        <div id="discs-container" class="discs-container"></div>
+        
+        <!-- The structural grid plate that masks cell cutouts -->
+        <div id="board-plate" class="board-plate">
+          <!-- 42 cells will be generated programmatically in script.js for clean markup -->
+        </div>
+
+        <!-- Animated laser grid line overlays for sci-fi atmosphere -->
+        <div class="laser-line laser-top"></div>
+        <div class="laser-line laser-bottom"></div>
+
+        <!-- Winner/Draw Overlay Panel inside Board -->
+        <div id="board-overlay" class="board-overlay hidden">
+          <div class="overlay-content">
+            <h2 id="overlay-title" class="overlay-title">VICTORY</h2>
+            <div id="overlay-subtitle" class="overlay-subtitle">PLAYER 1 CONNECTS FOUR!</div>
+            <button id="overlay-restart" class="action-btn glow-btn pulse">INITIATE NEXT ROUND</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Controls Panel -->
+    <div class="actions-panel">
+      <button id="restart-btn" class="action-btn glow-btn">
+        <svg class="btn-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+        </svg>
+        RESTART ROUND
+      </button>
+      <button id="reset-scores-btn" class="action-btn outline-btn">
+        <svg class="btn-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 7l-.867 12.142A2 2 0 0 1 16.138 21H7.862a2 2 0 0 1-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v3M4 7h16"></path>
+        </svg>
+        RESET DATABANKS
+      </button>
+    </div>
+
+    <!-- Futuristic Instructions Modal -->
+    <div id="instructions-modal" class="modal-overlay hidden">
+      <div class="modal-box glass-panel scale-up-anim">
+        <div class="modal-header">
+          <h2>TACTICAL DATABASE: RULES</h2>
+          <button id="modal-close-btn" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-section">
+            <h3>OBJECTIVE</h3>
+            <p>Deploy your glowing core discs into the vertical laser grid. Be the first tactician to align <strong class="highlight-text">four (4)</strong> of your cores in a continuous line—either <strong>horizontally, vertically, or diagonally</strong>.</p>
+          </div>
+          <div class="modal-section">
+            <h3>CONTROLS</h3>
+            <p><strong>Desktop:</strong> Move your cursor over the column grid. Click on any column to release a disc into that sector.</p>
+            <p><strong>Mobile/Tablet:</strong> Tap on the column indicator zone or directly tap the columns of the board grid to select and drop a disc.</p>
+          </div>
+          <div class="modal-section">
+            <h3>GAME MODES</h3>
+            <ul>
+              <li><strong>2 Players (Local PVP):</strong> Hand-to-hand tactical engagement against another player sharing the same terminal.</li>
+              <li><strong>VS Cyber AI (Solo PVE):</strong> Engage the ship's mainframe AI. Set protocol levels from <em>Easy</em> to <em>Hard (Deep Mind Minimax Search)</em>.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="modal-ack-btn" class="action-btn glow-btn">ACKNOWLEDGE PROTOCOL</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="game-footer">
+      <p class="footer-text">Developed by <span class="footer-developer-name">Hari</span></p>
+    </footer>
+  </div>
+</body>
+</html>
